@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* Back Button */
+       
+.back-btn{
+    position:absolute;
+    top:25px;
+    left:25px;
+
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:none;
+
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(10px);
+
+    color:white;
+    font-size:20px;
+    font-weight:700;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    cursor:pointer;
+    transition:all .25s ease;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.30);
+    transform:translateY(-2px);
+}
+
+.back-btn:active{
+    transform:translateY(0);
+}
+
+
+        /* Profile Container */
+        .profile-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .profile-card h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 1rem;
+        }
+
+        .profile-info span {
+            font-weight: 600;
+            color: #555;
+        }
+
+        /* Posts Section */
+        .posts-section {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .post-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .post-card p {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .post{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.post-user{
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.post-content{
+    color:#444;
+    line-height:1.5;
+}
+        /* Responsive */
+        @media (max-width: 640px) {
+            .profile-card, .posts-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    
+    <button onclick="window.location.href='/wasabiiii'" class="back-btn">←</button>
+
+    <div class="profile-card">
+        <h2>Profile</h2>
+        <div class="profile-info">
+            <div><span>ID:</span> <span id="userid"></span></div>
+            <div><span>Name:</span> <span id="username"></span></div>
+            <div><span>Email:</span> <span id="useremail"></span></div>
+            <div><span>Account created:</span> <span id="usercreatedAt"></span></div>
+            <div><span id="errorload"></span></div>
+        </div>
+        <form method="GET" action="/logout">
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+
+    <main id="my-post-container" class="posts-section">
+        <div class="post">
+            <h2>school</h2>
+            <h4>Welcome</h4>
+            <button>delete</button>
+        </div>
+
+    </main>
+
+    <script>
+        async function ProfilePage() {
+            try{
+                const res = await fetch('/me/api', {
+                    credentials: "include"
+                })
+                if(!res.ok) throw new Error("Failed")
+                const data = await res.json()
+
+                const userid0 = document.getElementById('userid')
+                const username0 = document.getElementById('username')
+                const useremail0 = document.getElementById('useremail')
+                const usercreatedAt0 = document.getElementById('usercreatedAt')
+
+                userid0.textContent = data.id
+                username0.textContent = data.username
+                useremail0.textContent = data.email
+                usercreatedAt0.textContent = data.createdAt
+            }catch(err){
+                console.error(err)
+                document.getElementById('errorload').textContent = 'Failed on Load'
+            }
+        }
+        ProfilePage()
+
+        async function myposts(){
+            try {
+                const res = await fetch('/my/posts', {
+                    credentials: "include"
+                })
+                if(!res.ok) throw new Error("Failed")
+                const mypost = await res.json()
+                const my_post_container = document.getElementById('my-post-container')
+                my_post_container.innerHTML = ''
+
+
+
+                mypost.forEach(posts => {
+                    const postDiv = document.createElement('div')
+                    postDiv.classList.add('post')
+
+                    postDiv.innerHTML= `
+                    <h2>${posts.title}</h2>
+                    <h4>${posts.content}</h4>
+                    <button onclick="deletemypost(${posts.id})">delete</button>
+                    `
+
+                    my_post_container.appendChild(postDiv)
+                }) 
+            } catch(err) {
+                console.error(err)
+            }
+        }
+        myposts()
+
+        async function deletemypost(postid) {
+            window.location.href="/wasabiiii/profile"
+            try{
+
+                const result = await fetch(`/wasabiiii/profile/delete/post/${postid}`, {
+                    method: "DELETE",
+                    credentials: "include"
+                })
+
+                if(!result.ok) {
+                    const data = await result.json()
+                    alert(data.message || 'Failed to delete post ') 
+                    return;
+                }
+            } catch(err) {
+                console.log(err)
+            }
+        }
+        
+    </script>
+
+</body>
+</html>

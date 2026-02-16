@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasabiiii</title>
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+/* NAVBAR */
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 40px;
+
+    background:rgba(255,255,255,0.1);
+}
+
+.logo{
+    color:white;
+    font-size:1.5rem;
+    font-weight:700;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+}
+
+/* LAYOUT */
+
+.container{
+    max-width:900px;
+    margin:40px auto;
+}
+
+/* POST */
+
+.post{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.post-user{
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.post-content{
+    color:#444;
+    line-height:1.5;
+}
+
+.UserName {
+            align-self: flex-start;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+.UserName:hover {
+    background: #5a6ee0;
+    transform: translateY(-1px);
+}
+
+</style>
+</head>
+
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">Wasabiiii</div>
+
+    <div class="nav-links">
+            <span onclick="window.location.href='/wasabiiii/profile'" class="UserName"  id="UserName">Profile</span>
+    </div>
+</nav>
+
+<main id="container" class="container">
+    <div class="post">
+            <h2>school</h2>
+            <h4>Welcome</h4>
+            <p>Author ID: 12</p>
+    </div> 
+</main>
+
+<div>
+    <button onclick="window.location.href='/wasabiiii/creat/post'">CreatPost</button>
+</div>
+
+    <script>
+        async function myapi() {
+            try {
+                const res = await fetch('/me/api', {
+                    credentials: "include"
+                })
+                if(!res.ok){
+                    throw new Error("Failed")
+                }
+                const data = await res.json()
+
+                const userElement = document.getElementById('UserName');
+
+                const username = userElement.textContent = data.username
+
+               
+            } catch(err){
+                console.error(err);
+            }
+        }
+        myapi()
+
+    
+
+        async function getallposts() {
+            try{
+            const res = await fetch('/all/posts', {
+                credentials: "include"
+            })
+            if(!res.ok){ 
+                throw new Error("Failed")
+            }
+            const posts = await res.json()
+                
+            const postContainer = document.getElementById('container')
+            postContainer.innerHTML = ''
+
+            posts.forEach(post => {
+                const postDiv = document.createElement('div')
+                postDiv.classList.add('post')
+
+                postDiv.innerHTML = `
+                <h2>${post.title}</h2>
+                <h4>${post.content}</h4>
+                <p>Author ID: ${post.authorId}</p>
+                `;
+            
+
+                postContainer.appendChild(postDiv)
+            })
+                
+            } catch(err) {
+                console.error(err)
+            }
+        }
+        getallposts()
+
+    </script>
+
+</body>
+</html>
